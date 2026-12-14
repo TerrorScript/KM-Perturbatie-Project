@@ -1,13 +1,20 @@
 # pyright: reportUnknownMemberType=false
 
+from pathlib import Path
+
 from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 import numpy as np
 
+
 def attemptSetPlotWindowTitle(fig: Figure, newWindowTitle: str) -> None:
+    """
+    Will ... **attempt** to **set** the **plot** **window**'s **title**, if the figure has a canvas manager to begin with.
+    """
     manager = fig.canvas.manager
     if manager is not None:
         manager.set_window_title(newWindowTitle)
+
 
 def plotCombinedNumericalVsPerturbationTheory(
     dimensionlessAlphaValues: np.typing.NDArray[np.float64],
@@ -20,7 +27,7 @@ def plotCombinedNumericalVsPerturbationTheory(
     excitedFirstOrderShiftNormalized: np.typing.NDArray[np.float64],
     normalizedExcitedShiftThroughSecondOrder: np.typing.NDArray[np.float64],
 
-    relativeOutputDirectory: str
+    relativeOutputDirectory: Path
 ) -> None:
     # Ground state
     fig = plt.figure(figsize=(7, 5))
@@ -53,11 +60,8 @@ def plotCombinedNumericalVsPerturbationTheory(
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
-    plt.savefig(relativeOutputDirectory + "1_ground_state_comparison.png",
+    plt.savefig(relativeOutputDirectory / "1_ground_state_comparison.png",
                 dpi=300, bbox_inches="tight")
-    plt.show(block=False)
-
-
 
     # First excited state
     fig = plt.figure(figsize=(7, 5))
@@ -91,9 +95,8 @@ def plotCombinedNumericalVsPerturbationTheory(
     plt.grid(True)
     plt.tight_layout()
     plt.savefig(
-        relativeOutputDirectory + "2_first_excited_state_comparison.png", dpi=300, bbox_inches="tight"
+        relativeOutputDirectory / "2_first_excited_state_comparison.png", dpi=300, bbox_inches="tight"
     )
-    plt.show(block=False)
 
 
 def plotResidualDifference(
@@ -106,9 +109,11 @@ def plotResidualDifference(
     normalizedExcitedShiftThroughSecondOrder: np.typing.NDArray[np.float64],
     normalizedNumericalExcitedShift: np.typing.NDArray[np.float64],
 
-    relativeOutputDirectory: str
+    relativeOutputDirectory: Path
 ) -> None:
-    # Plots residual difference (which is perturbation results - numerical results)
+    """
+    Plots residual difference (which is perturbation results - numerical results)
+    """
 
     fig = plt.figure(figsize=(7, 5))
     attemptSetPlotWindowTitle(fig, "Residual differences")
@@ -154,9 +159,8 @@ def plotResidualDifference(
     plt.grid(True)
     plt.tight_layout()
     plt.savefig(
-        relativeOutputDirectory + "3_perturbation_approximation_error.png", dpi=300, bbox_inches="tight"
+        relativeOutputDirectory / "3_perturbation_approximation_error.png", dpi=300, bbox_inches="tight"
     )
-    plt.show(block=False)
 
 
 def plotIndividual2ndOrderContributions(
@@ -165,9 +169,13 @@ def plotIndividual2ndOrderContributions(
     c2_ground: float,
     c2_excited: float,
 
-    relativeOutputDirectory: str
+    relativeOutputDirectory: Path
 ) -> None:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4)) # pyright: ignore[reportUnusedVariable]
+    """
+    Plots the individual second-order contributions.
+    """
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4)
+                                   )  # pyright: ignore[reportUnusedVariable]
     attemptSetPlotWindowTitle(fig, "Second-Order contributions")
 
     states_g = [i for i, v in coefficientsGroundSecondOrder.items() if v != 0]
@@ -192,9 +200,8 @@ def plotIndividual2ndOrderContributions(
 
     plt.tight_layout()
     plt.savefig(
-        relativeOutputDirectory + "4_second_order_term_contributions.png", dpi=300, bbox_inches="tight"
+        relativeOutputDirectory / "4_second_order_term_contributions.png", dpi=300, bbox_inches="tight"
     )
-    plt.show(block=False)
 
 
 def plotPotential(
@@ -202,9 +209,11 @@ def plotPotential(
     unperturbedGroundEnergy: float,
     wellCenter: float,
 
-    relativeOutputDirectory: str
+    relativeOutputDirectory: Path
 ) -> None:
-    # Sketches the potential energy
+    """
+    Sketches the potential energy
+    """
     x_plot = np.linspace(0, wellWidth, 200)
     fig = plt.figure(figsize=(6.5, 4.5))
     attemptSetPlotWindowTitle(fig, "Potential energy")
@@ -234,6 +243,5 @@ def plotPotential(
     plt.legend(loc="upper center")
     plt.grid(True)
     plt.tight_layout()
-    plt.savefig(relativeOutputDirectory + "5_potential_sketch.png",
+    plt.savefig(relativeOutputDirectory / "5_potential_sketch.png",
                 dpi=300, bbox_inches="tight")
-    plt.show(block=False)

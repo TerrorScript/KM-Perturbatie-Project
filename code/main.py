@@ -1,4 +1,4 @@
-import pathlib
+from matplotlib import pyplot as plt
 
 import settings
 import calculations.discretization as discretization
@@ -6,7 +6,11 @@ import calculations.perturbation as perturbation
 import plotting
 import debug
 
+
 def runSimulation() -> None:
+    """
+    Runs the perturbation simulation and then creates visual plots.
+    """
     (normalizedNumericalGroundShift, normalizedNumericalExcitedShift) = discretization.computeDiscretization(
         settings.wellWidth,
         settings.mass,
@@ -32,8 +36,10 @@ def runSimulation() -> None:
         c2_excited
     )
 
-    pathlib.Path(settings.relativeOutputDirectory).mkdir(
-        parents=True, exist_ok=True)
+    settings.relativeOutputDirectory.mkdir(
+        parents=True,
+        exist_ok=True
+    )
 
     plotting.plotCombinedNumericalVsPerturbationTheory(
         settings.dimensionlessAlphaValues,
@@ -71,8 +77,7 @@ def runSimulation() -> None:
         settings.relativeOutputDirectory
     )
 
-    # request input to avoid python immediately terminating
-    input()
+    plt.show()  # type: ignore
 
 
 if __name__ == "__main__":
