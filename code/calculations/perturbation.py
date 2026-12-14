@@ -22,12 +22,12 @@ def calculatePerturbationCorrections(
     c1_ground = helpers.first_order_coeff(1, wellWidth)
     coefficientsGroundSecondOrder = helpers.second_order_terms(
         1, wellWidth, mass, hbar, max_state=10)
-    c2_ground = sum(coefficientsGroundSecondOrder.values())
+    c2_ground = sum(coefficientsGroundSecondOrder.values(), 0.0)
 
     c1_excited = helpers.first_order_coeff(2, wellWidth)
     coefficientsExcitedSecondOrder = helpers.second_order_terms(
         2, wellWidth, mass, hbar, max_state=10)
-    c2_excited = sum(coefficientsExcitedSecondOrder.values())
+    c2_excited = sum(coefficientsExcitedSecondOrder.values(), 0.0)
 
     groundFirstOrderShiftNormalized = (
         c1_ground * alphaValues) / unperturbedGroundEnergy
