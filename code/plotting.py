@@ -1,32 +1,41 @@
+# pyright: reportUnknownMemberType=false
+
+from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 import numpy as np
 
+def attemptSetPlotWindowTitle(fig: Figure, newWindowTitle: str) -> None:
+    manager = fig.canvas.manager
+    if manager is not None:
+        manager.set_window_title(newWindowTitle)
 
-def plotCombinedNumemricalVsPerturbationTheory(
-    dimensionlessAlphaValues,
-    alpha_tilde_max,
+def plotCombinedNumericalVsPerturbationTheory(
+    dimensionlessAlphaValues: np.typing.NDArray[np.float64],
+    alphaTildeMax: float,
 
-    NormalizedNumericalGroundShift,
-    E1_1st_pcorrection,
-    normalizedGroundShiftThroughSecondOrder,
-    NormalizedNumericalExcitedShift,
-    E2_1st_pcorrection,
-    normalizedExcitedShiftThroughSecondOrder,
+    normalizedNumericalGroundShift: np.typing.NDArray[np.float64],
+    groundFirstOrderShiftNormalized: np.typing.NDArray[np.float64],
+    normalizedGroundShiftThroughSecondOrder: np.typing.NDArray[np.float64],
+    normalizedNumericalExcitedShift: np.typing.NDArray[np.float64],
+    excitedFirstOrderShiftNormalized: np.typing.NDArray[np.float64],
+    normalizedExcitedShiftThroughSecondOrder: np.typing.NDArray[np.float64],
 
     relativeOutputDirectory: str
-):
+) -> None:
     # Ground state
-    plt.figure(figsize=(7, 5))
+    fig = plt.figure(figsize=(7, 5))
+    attemptSetPlotWindowTitle(fig, "Technique comparison, ground state")
+
     plt.plot(
         dimensionlessAlphaValues,
-        NormalizedNumericalGroundShift,
+        normalizedNumericalGroundShift,
         ".",
         color="b",
         markersize=4,
         label="Finite Difference (Numerical)",
     )
     plt.plot(
-        dimensionlessAlphaValues, E1_1st_pcorrection, "--", color="g", label="1st-Order PT"
+        dimensionlessAlphaValues, groundFirstOrderShiftNormalized, "--", color="g", label="1st-Order PT"
     )
     plt.plot(dimensionlessAlphaValues, normalizedGroundShiftThroughSecondOrder,
              "-", color="r", label="2nd-Order PT")
@@ -40,7 +49,7 @@ def plotCombinedNumemricalVsPerturbationTheory(
         r"Dimensionless Perturbation $\tilde{\alpha} = \alpha a^2 / E_1^{(0)}$")
     plt.ylabel(r"Energy Shift $\Delta E_1 / E_1^{(0)}$")
     plt.title("Ground State ($n=1$): Numerical vs. Perturbation Theory")
-    plt.xlim(0, alpha_tilde_max)
+    plt.xlim(0, alphaTildeMax)
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
@@ -48,18 +57,22 @@ def plotCombinedNumemricalVsPerturbationTheory(
                 dpi=300, bbox_inches="tight")
     plt.show(block=False)
 
+
+
     # First excited state
-    plt.figure(figsize=(7, 5))
+    fig = plt.figure(figsize=(7, 5))
+    attemptSetPlotWindowTitle(fig, "Technique comparison, excited state")
+
     plt.plot(
         dimensionlessAlphaValues,
-        NormalizedNumericalExcitedShift,
+        normalizedNumericalExcitedShift,
         ".",
         color="b",
         markersize=4,
         label="Finite Difference (Numerical)",
     )
     plt.plot(
-        dimensionlessAlphaValues, E2_1st_pcorrection, "--", color="g", label="1st-Order PT"
+        dimensionlessAlphaValues, excitedFirstOrderShiftNormalized, "--", color="g", label="1st-Order PT"
     )
     plt.plot(dimensionlessAlphaValues, normalizedExcitedShiftThroughSecondOrder,
              "-", color="r", label="2nd-Order PT")
@@ -73,7 +86,7 @@ def plotCombinedNumemricalVsPerturbationTheory(
         r"Dimensionless Perturbation $\tilde{\alpha} = \alpha a^2 / E_1^{(0)}$")
     plt.ylabel(r"Energy Shift $\Delta E_2 / E_1^{(0)}$")
     plt.title("First Excited State ($n=2$): Numerical vs. Perturbation Theory")
-    plt.xlim(0, alpha_tilde_max)
+    plt.xlim(0, alphaTildeMax)
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
@@ -84,44 +97,46 @@ def plotCombinedNumemricalVsPerturbationTheory(
 
 
 def plotResidualDifference(
-    dimensionlessAlphaValues,
-    alpha_tilde_max,
-    E1_1st_pcorrection,
-    normalizedGroundShiftThroughSecondOrder,
-    NormalizedNumericalGroundShift,
-    E2_1st_pcorrection,
-    normalizedExcitedShiftThroughSecondOrder,
-    NormalizedNumericalExcitedShift,
+    dimensionlessAlphaValues: np.typing.NDArray[np.float64],
+    alphaTildeMax: float,
+    groundFirstOrderShiftNormalized: np.typing.NDArray[np.float64],
+    normalizedGroundShiftThroughSecondOrder: np.typing.NDArray[np.float64],
+    normalizedNumericalGroundShift: np.typing.NDArray[np.float64],
+    excitedFirstOrderShiftNormalized: np.typing.NDArray[np.float64],
+    normalizedExcitedShiftThroughSecondOrder: np.typing.NDArray[np.float64],
+    normalizedNumericalExcitedShift: np.typing.NDArray[np.float64],
 
     relativeOutputDirectory: str
-):
+) -> None:
     # Plots residual difference (which is perturbation results - numerical results)
 
-    plt.figure(figsize=(7, 5))
+    fig = plt.figure(figsize=(7, 5))
+    attemptSetPlotWindowTitle(fig, "Residual differences")
+
     plt.plot(
         dimensionlessAlphaValues,
-        E1_1st_pcorrection - NormalizedNumericalGroundShift,
+        groundFirstOrderShiftNormalized - normalizedNumericalGroundShift,
         "--",
         color="tab:orange",
         label="Ground State (1st-Order - Num)",
     )
     plt.plot(
         dimensionlessAlphaValues,
-        normalizedGroundShiftThroughSecondOrder - NormalizedNumericalGroundShift,
+        normalizedGroundShiftThroughSecondOrder - normalizedNumericalGroundShift,
         "-",
         color="tab:blue",
         label="Ground State (2nd-Order - Num)",
     )
     plt.plot(
         dimensionlessAlphaValues,
-        E2_1st_pcorrection - NormalizedNumericalExcitedShift,
+        excitedFirstOrderShiftNormalized - normalizedNumericalExcitedShift,
         "--",
         color="tab:red",
         label="1st Excited (1st-Order - Num)",
     )
     plt.plot(
         dimensionlessAlphaValues,
-        normalizedExcitedShiftThroughSecondOrder - NormalizedNumericalExcitedShift,
+        normalizedExcitedShiftThroughSecondOrder - normalizedNumericalExcitedShift,
         "-",
         color="tab:green",
         label="1st Excited (2nd-Order - Num)",
@@ -134,7 +149,7 @@ def plotResidualDifference(
         r" E_1^{(0)}$"
     )
     plt.title("Perturbation Approximation Error vs. Coupling Strength")
-    plt.xlim(0, alpha_tilde_max)
+    plt.xlim(0, alphaTildeMax)
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
@@ -145,17 +160,18 @@ def plotResidualDifference(
 
 
 def plotIndividual2ndOrderContributions(
-        coefficientGroundSecondOrder,
-        coefficientExcitedSecondOrder,
-        c2_ground,
-        c2_excited,
+    coefficientsGroundSecondOrder: dict[int, float],
+    coefficientsExcitedSecondOrder: dict[int, float],
+    c2_ground: float,
+    c2_excited: float,
 
     relativeOutputDirectory: str
-):
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4))
+) -> None:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4)) # pyright: ignore[reportUnusedVariable]
+    attemptSetPlotWindowTitle(fig, "Second-Order contributions")
 
-    states_g = [i for i, v in coefficientGroundSecondOrder.items() if v != 0]
-    vals_g = [abs(coefficientGroundSecondOrder[i] / c2_ground)
+    states_g = [i for i, v in coefficientsGroundSecondOrder.items() if v != 0]
+    vals_g = [abs(coefficientsGroundSecondOrder[i] / c2_ground)
               * 100 for i in states_g]
     ax1.bar([str(i) for i in states_g], vals_g, color="steelblue")
     ax1.set_yscale("log")
@@ -164,8 +180,8 @@ def plotIndividual2ndOrderContributions(
     ax1.set_title("Ground State ($n=1$) 2nd-Order Terms")
     ax1.grid(True, which="both", linestyle="--", alpha=0.5)
 
-    states_e = [i for i, v in coefficientExcitedSecondOrder.items() if v != 0]
-    vals_e = [abs(coefficientExcitedSecondOrder[i] /
+    states_e = [i for i, v in coefficientsExcitedSecondOrder.items() if v != 0]
+    vals_e = [abs(coefficientsExcitedSecondOrder[i] /
                   c2_excited) * 100 for i in states_e]
     ax2.bar([str(i) for i in states_e], vals_e, color="indianred")
     ax2.set_yscale("log")
@@ -182,15 +198,16 @@ def plotIndividual2ndOrderContributions(
 
 
 def plotPotential(
-        wellWidth,
-        unperturbedGroundEnergy,
-        wellCenter,
+    wellWidth: float,
+    unperturbedGroundEnergy: float,
+    wellCenter: float,
 
     relativeOutputDirectory: str
-):
+) -> None:
     # Sketches the potential energy
     x_plot = np.linspace(0, wellWidth, 200)
-    plt.figure(figsize=(6.5, 4.5))
+    fig = plt.figure(figsize=(6.5, 4.5))
+    attemptSetPlotWindowTitle(fig, "Potential energy")
 
     for a_tilde in [0, 20, 40]:
         alpha_val = a_tilde * unperturbedGroundEnergy / (wellWidth**2)

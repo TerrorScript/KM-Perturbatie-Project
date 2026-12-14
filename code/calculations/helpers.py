@@ -7,29 +7,30 @@ def psi_n(
     x: float,
     n: int,
     wellWidth: float
-):
+) -> float:
     return np.sqrt(2 / wellWidth) * np.sin(n * np.pi * x / wellWidth)
 
 
 def first_order_coeff(
     n: int,
     wellWidth: float
-):
+) -> float:
     # Dimensionless 1st-order coefficient (E_n^(1) = alpha * c1)
-    def integrand(x): return psi_n(x, n, wellWidth) ** 2 * \
-        (x - wellWidth / 2.0) ** 2
+    def integrand(x: float) -> float:
+        return psi_n(x, n, wellWidth) ** 2 * \
+            (x - wellWidth / 2.0) ** 2
     return quad(integrand, 0, wellWidth)[0]
 
 
 def second_order_terms(
-    mass,
-    hbar,
-    n,
-    wellWidth,
-    max_state=10
-):
+    n: int,
+    wellWidth: float,
+    mass: float,
+    hbar: float,
+    max_state: int = 10
+) -> dict[int, float]:
     # Individual 2nd-order terms (E_n^(2) = alpha^2 * sum_{i != n} terms[i])
-    terms = {}
+    terms: dict[int, float] = {}
     prefactor = 2 * mass * wellWidth**2 / (np.pi**2 * hbar**2)
     for i in range(1, max_state + 1):
         if i != n:
@@ -37,10 +38,12 @@ def second_order_terms(
             if (i - n) % 2 != 0:
                 terms[i] = 0.0
             else:
-                integrand = (
-                    lambda x: psi_n(x, i, wellWidth) *
-                    (x - wellWidth / 2.0) ** 2 * psi_n(x, n, wellWidth)
-                )
-                matrix_elem = quad(integrand, 0, wellWidth)[0]
+                def integrand(x: float) -> float:
+                    return (
+                        psi_n(x, i, wellWidth)
+                        * (x - wellWidth / 2.0) ** 2
+                        * psi_n(x, n, wellWidth)
+                    )
+                matrix_elem: float = quad(integrand, 0, wellWidth)[0]
                 terms[i] = prefactor * (matrix_elem**2) / (n**2 - i**2)
     return terms

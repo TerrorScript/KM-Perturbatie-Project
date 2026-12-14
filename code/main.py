@@ -6,14 +6,14 @@ import calculations.perturbation as perturbation
 import plotting
 
 
-def debugPrints(
-    coefficientGroundSecondOrder,
-    coefficientExcitedSecondOrder,
-    c2_ground,
-    c2_excited
-):
+def printSecondOrderContributions(
+    coefficientsGroundSecondOrder: dict[int, float],
+    coefficientsExcitedSecondOrder: dict[int, float],
+    c2_ground: float,
+    c2_excited: float
+) -> None:
     print("Ground State (n=1) 2nd-order term contributions (fraction of total):")
-    for i, val in coefficientGroundSecondOrder.items():
+    for i, val in coefficientsGroundSecondOrder.items():
         if val != 0:
             print(
                 f"  m = {i}: {val / c2_ground * 100:6.2f}%  (coeff ="
@@ -24,7 +24,7 @@ def debugPrints(
         "\nFirst Excited State (n=2) 2nd-order term contributions (fraction of"
         " total):"
     )
-    for i, val in coefficientExcitedSecondOrder.items():
+    for i, val in coefficientsExcitedSecondOrder.items():
         if val != 0:
             print(
                 f"  m = {i}: {val / c2_excited * 100:6.2f}%  (coeff ="
@@ -32,57 +32,58 @@ def debugPrints(
             )
 
 
-def mainCode():
-    (NormalizedNumericalGroundShift, NormalizedNumericalExcitedShift) = discretization.computeDiscretization(
-        wellWidth=settings.wellWidth,
-        mass=settings.mass,
-        hbar=settings.hbar,
-        alphaValues=settings.alphaValues,
-        unperturbedGroundEnergy=settings.unperturbedGroundEnergy,
-        wellCenter=settings.wellCenter
+def runSimulation() -> None:
+    (normalizedNumericalGroundShift, normalizedNumericalExcitedShift) = discretization.computeDiscretization(
+        settings.wellWidth,
+        settings.mass,
+        settings.hbar,
+        settings.alphaValues,
+        settings.unperturbedGroundEnergy,
+        settings.wellCenter
     )
-    (E1_1st_pcorrection, normalizedGroundShiftThroughSecondOrder, E2_1st_pcorrection, normalizedExcitedShiftThroughSecondOrder,
-     coefficientGroundSecondOrder, coefficientExcitedSecondOrder, c2_ground, c2_excited) = perturbation.calculatePerturbationCorrections(
-        wellWidth=settings.wellWidth,
-        mass=settings.mass,
-        hbar=settings.hbar,
-        alphaValues=settings.alphaValues,
-        unperturbedGroundEnergy=settings.unperturbedGroundEnergy
+    (groundFirstOrderShiftNormalized, normalizedGroundShiftThroughSecondOrder, excitedFirstOrderShiftNormalized, normalizedExcitedShiftThroughSecondOrder,
+     coefficientsGroundSecondOrder, coefficientsExcitedSecondOrder, c2_ground, c2_excited) = perturbation.calculatePerturbationCorrections(
+        settings.wellWidth,
+        settings.mass,
+        settings.hbar,
+        settings.alphaValues,
+        settings.unperturbedGroundEnergy
     )
-    debugPrints(
-        coefficientGroundSecondOrder=coefficientGroundSecondOrder,
-        coefficientExcitedSecondOrder=coefficientExcitedSecondOrder,
-        c2_ground=c2_ground,
-        c2_excited=c2_excited
+    printSecondOrderContributions(
+        coefficientsGroundSecondOrder,
+        coefficientsExcitedSecondOrder,
+        c2_ground,
+        c2_excited
     )
 
-    pathlib.Path(settings.relativeOutputDirectory).mkdir(parents=True, exist_ok=True)
+    pathlib.Path(settings.relativeOutputDirectory).mkdir(
+        parents=True, exist_ok=True)
 
-    plotting.plotCombinedNumemricalVsPerturbationTheory(
-        dimensionlessAlphaValues=settings.dimensionlessAlphaValues,
-        alpha_tilde_max=settings.alpha_tilde_max,
-        NormalizedNumericalGroundShift=NormalizedNumericalGroundShift,
-        E1_1st_pcorrection=E1_1st_pcorrection,
-        normalizedGroundShiftThroughSecondOrder=normalizedGroundShiftThroughSecondOrder,
-        NormalizedNumericalExcitedShift=NormalizedNumericalExcitedShift,
-        E2_1st_pcorrection=E2_1st_pcorrection,
-        normalizedExcitedShiftThroughSecondOrder=normalizedExcitedShiftThroughSecondOrder,
-        relativeOutputDirectory=settings.relativeOutputDirectory
+    plotting.plotCombinedNumericalVsPerturbationTheory(
+        settings.dimensionlessAlphaValues,
+        settings.alphaTildeMax,
+        normalizedNumericalGroundShift,
+        groundFirstOrderShiftNormalized,
+        normalizedGroundShiftThroughSecondOrder,
+        normalizedNumericalExcitedShift,
+        excitedFirstOrderShiftNormalized,
+        normalizedExcitedShiftThroughSecondOrder,
+        settings.relativeOutputDirectory
     )
     plotting.plotResidualDifference(
-        dimensionlessAlphaValues=settings.dimensionlessAlphaValues,
-        alpha_tilde_max=settings.alpha_tilde_max,
-        E1_1st_pcorrection=E1_1st_pcorrection,
-        normalizedGroundShiftThroughSecondOrder=normalizedGroundShiftThroughSecondOrder,
-        NormalizedNumericalGroundShift=NormalizedNumericalGroundShift,
-        E2_1st_pcorrection=E2_1st_pcorrection,
-        normalizedExcitedShiftThroughSecondOrder=normalizedExcitedShiftThroughSecondOrder,
-        NormalizedNumericalExcitedShift=NormalizedNumericalExcitedShift,
-        relativeOutputDirectory=settings.relativeOutputDirectory
+        settings.dimensionlessAlphaValues,
+        settings.alphaTildeMax,
+        groundFirstOrderShiftNormalized,
+        normalizedGroundShiftThroughSecondOrder,
+        normalizedNumericalGroundShift,
+        excitedFirstOrderShiftNormalized,
+        normalizedExcitedShiftThroughSecondOrder,
+        normalizedNumericalExcitedShift,
+        settings.relativeOutputDirectory
     )
     plotting.plotIndividual2ndOrderContributions(
-        coefficientGroundSecondOrder,
-        coefficientExcitedSecondOrder,
+        coefficientsGroundSecondOrder,
+        coefficientsExcitedSecondOrder,
         c2_ground,
         c2_excited,
         settings.relativeOutputDirectory
@@ -94,8 +95,9 @@ def mainCode():
         settings.relativeOutputDirectory
     )
 
-    input("Input to exit program")
+    # request input to avoid python immediately terminating
+    input()
 
 
 if __name__ == "__main__":
-    mainCode()
+    runSimulation()

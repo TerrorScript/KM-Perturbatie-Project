@@ -7,5 +7,10 @@ requires-python = ">=3.12"
 dependencies = [
 "numpy",
 "scipy",
+"scipy-stubs",
 "matplotlib"
 ]
+[tool.pyright]
+include = ["code"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"

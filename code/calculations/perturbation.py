@@ -1,31 +1,51 @@
 import calculations.helpers as helpers
+import numpy as np
 
 
 def calculatePerturbationCorrections(
-    wellWidth,
-    mass,
-    hbar,
-    alphaValues,
-    unperturbedGroundEnergy
-):
+    wellWidth: float,
+    mass: float,
+    hbar: float,
+    alphaValues: np.typing.NDArray[np.float64],
+    unperturbedGroundEnergy: float
+) -> tuple[
+    np.typing.NDArray[np.float64],
+    np.typing.NDArray[np.float64],
+    np.typing.NDArray[np.float64],
+    np.typing.NDArray[np.float64],
+    dict[int, float],
+    dict[int, float],
+    float,
+    float
+]:
     # Compute the perturbation coefficients and also check series convergence
     c1_ground = helpers.first_order_coeff(1, wellWidth)
-    coefficientGroundSecondOrder = helpers.second_order_terms(
-        mass, hbar, 1, wellWidth, max_state=10)
-    c2_ground = sum(coefficientGroundSecondOrder.values())
+    coefficientsGroundSecondOrder = helpers.second_order_terms(
+        1, wellWidth, mass, hbar, max_state=10)
+    c2_ground = sum(coefficientsGroundSecondOrder.values())
 
     c1_excited = helpers.first_order_coeff(2, wellWidth)
-    coefficientExcitedSecondOrder = helpers.second_order_terms(
-        mass, hbar, 2, wellWidth, max_state=10)
-    c2_excited = sum(coefficientExcitedSecondOrder.values())
+    coefficientsExcitedSecondOrder = helpers.second_order_terms(
+        2, wellWidth, mass, hbar, max_state=10)
+    c2_excited = sum(coefficientsExcitedSecondOrder.values())
 
-    E1_1st_pcorrection = (c1_ground * alphaValues) / unperturbedGroundEnergy
+    groundFirstOrderShiftNormalized = (
+        c1_ground * alphaValues) / unperturbedGroundEnergy
     normalizedGroundShiftThroughSecondOrder = (c1_ground * alphaValues +
                                                c2_ground * alphaValues**2) / unperturbedGroundEnergy
 
-    E2_1st_pcorrection = (c1_excited * alphaValues) / unperturbedGroundEnergy
+    excitedFirstOrderShiftNormalized = (
+        c1_excited * alphaValues) / unperturbedGroundEnergy
     normalizedExcitedShiftThroughSecondOrder = (c1_excited * alphaValues +
                                                 c2_excited * alphaValues**2) / unperturbedGroundEnergy
 
-    return (E1_1st_pcorrection, normalizedGroundShiftThroughSecondOrder, E2_1st_pcorrection, normalizedExcitedShiftThroughSecondOrder,
-            coefficientGroundSecondOrder, coefficientExcitedSecondOrder, c2_ground, c2_excited)
+    return (
+        groundFirstOrderShiftNormalized,
+        normalizedGroundShiftThroughSecondOrder,
+        excitedFirstOrderShiftNormalized,
+        normalizedExcitedShiftThroughSecondOrder,
+        coefficientsGroundSecondOrder,
+        coefficientsExcitedSecondOrder,
+        c2_ground,
+        c2_excited
+    )
