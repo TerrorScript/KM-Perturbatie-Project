@@ -2,7 +2,7 @@ import numpy as np
 from scipy.integrate import quad
 
 
-def psi_n(
+def computePsi(
     # Unperturbed eigenstate psi_n of the infinite square well on [0, wellWidth]
     x: float,
     n: int,
@@ -11,18 +11,18 @@ def psi_n(
     return np.sqrt(2 / wellWidth) * np.sin(n * np.pi * x / wellWidth)
 
 
-def first_order_coeff(
+def computeFirstOrderCoefficient(
     n: int,
     wellWidth: float
 ) -> float:
     # Dimensionless 1st-order coefficient (E_n^(1) = alpha * c1)
     def integrand(x: float) -> float:
-        return psi_n(x, n, wellWidth) ** 2 * \
+        return computePsi(x, n, wellWidth) ** 2 * \
             (x - wellWidth / 2.0) ** 2
     return quad(integrand, 0, wellWidth)[0]
 
 
-def second_order_terms(
+def computeSecondOrderTerms(
     n: int,
     wellWidth: float,
     mass: float,
@@ -40,9 +40,9 @@ def second_order_terms(
             else:
                 def integrand(x: float) -> float:
                     return (
-                        psi_n(x, i, wellWidth)
+                        computePsi(x, i, wellWidth)
                         * (x - wellWidth / 2.0) ** 2
-                        * psi_n(x, n, wellWidth)
+                        * computePsi(x, n, wellWidth)
                     )
                 matrix_elem: float = quad(integrand, 0, wellWidth)[0]
                 terms[i] = prefactor * (matrix_elem**2) / (n**2 - i**2)

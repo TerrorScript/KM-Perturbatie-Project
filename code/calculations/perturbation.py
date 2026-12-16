@@ -19,13 +19,13 @@ def calculatePerturbationCorrections(
     float
 ]:
     # Compute the perturbation coefficients and also check series convergence
-    c1_ground = helpers.first_order_coeff(1, wellWidth)
-    coefficientsGroundSecondOrder = helpers.second_order_terms(
+    c1_ground = helpers.computeFirstOrderCoefficient(1, wellWidth)
+    coefficientsGroundSecondOrder = helpers.computeSecondOrderTerms(
         1, wellWidth, mass, hbar, max_state=10)
     c2_ground = sum(coefficientsGroundSecondOrder.values(), 0.0)
 
-    c1_excited = helpers.first_order_coeff(2, wellWidth)
-    coefficientsExcitedSecondOrder = helpers.second_order_terms(
+    c1_excited = helpers.computeFirstOrderCoefficient(2, wellWidth)
+    coefficientsExcitedSecondOrder = helpers.computeSecondOrderTerms(
         2, wellWidth, mass, hbar, max_state=10)
     c2_excited = sum(coefficientsExcitedSecondOrder.values(), 0.0)
 
