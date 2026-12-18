@@ -1,6 +1,7 @@
 # pyright: reportUnknownMemberType=false
 
 from pathlib import Path
+from typing import NamedTuple
 
 from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
@@ -14,6 +15,25 @@ def attemptSetPlotWindowTitle(fig: Figure, newWindowTitle: str) -> None:
     manager = fig.canvas.manager
     if manager is not None:
         manager.set_window_title(newWindowTitle)
+
+
+AxisBounds = NamedTuple('AxisBounds', [("min", float), ("max", float)])
+DataBounds = NamedTuple(
+    "DataBounds", [("xBounds", AxisBounds), ("yBounds", AxisBounds)])
+
+
+def computeDataBounds(xRange: np.typing.NDArray[np.float64], yValueArrays: list[np.typing.NDArray[np.float64]]) -> DataBounds:
+    xMin = float(np.min(xRange))
+    xMax = float(np.max(xRange))
+
+    combinedYValues = np.concatenate(yValueArrays)
+    yMin = float(combinedYValues.min())
+    yMax = float(combinedYValues.max())
+
+    return DataBounds(
+        xBounds=AxisBounds(xMin, xMax),
+        yBounds=AxisBounds(yMin, yMax)
+    )
 
 
 def plotCombinedNumericalVsPerturbationTheory(
@@ -33,6 +53,18 @@ def plotCombinedNumericalVsPerturbationTheory(
     fig = plt.figure(figsize=(7, 5))
     attemptSetPlotWindowTitle(fig, "Technique comparison, ground state")
 
+    dataBounds = computeDataBounds(
+        dimensionlessAlphaValues,
+        [
+            normalizedNumericalGroundShift,
+            groundFirstOrderShiftNormalized,
+            normalizedGroundShiftThroughSecondOrder,
+            normalizedNumericalExcitedShift,
+            excitedFirstOrderShiftNormalized,
+            normalizedExcitedShiftThroughSecondOrder
+        ]
+    )
+
     plt.plot(
         dimensionlessAlphaValues,
         normalizedNumericalGroundShift,
@@ -47,7 +79,7 @@ def plotCombinedNumericalVsPerturbationTheory(
     plt.plot(dimensionlessAlphaValues, normalizedGroundShiftThroughSecondOrder,
              "-", color="r", label="2nd-Order PT")
     plt.axhline(
-        3.0,
+        3.00,
         color="gray",
         linestyle=":",
         label=r"Unperturbed Level Spacing ($3E_1^{(0)}$)",
@@ -56,8 +88,9 @@ def plotCombinedNumericalVsPerturbationTheory(
         r"Dimensionless Perturbation $\tilde{\alpha} = \alpha a^2 / E_1^{(0)}$")
     plt.ylabel(r"Energy Shift $\Delta E_1 / E_1^{(0)}$")
     plt.title("Ground State ($n=1$): Numerical vs. Perturbation Theory")
-    plt.xlim(0, alphaTildeMax)
-    plt.legend()
+    plt.xlim(dataBounds.xBounds.min, dataBounds.xBounds.max)
+    plt.ylim(dataBounds.yBounds.min, dataBounds.yBounds.max)
+    plt.legend(loc="upper left")
     plt.grid(True)
     plt.tight_layout()
     plt.savefig(relativeOutputDirectory / "1_ground_state_comparison.png",
@@ -65,7 +98,7 @@ def plotCombinedNumericalVsPerturbationTheory(
 
     # First excited state
     fig = plt.figure(figsize=(7, 5))
-    attemptSetPlotWindowTitle(fig, "Technique comparison, excited state")
+    attemptSetPlotWindowTitle(fig, "Technique comparison, 1st excited state")
 
     plt.plot(
         dimensionlessAlphaValues,
@@ -90,8 +123,9 @@ def plotCombinedNumericalVsPerturbationTheory(
         r"Dimensionless Perturbation $\tilde{\alpha} = \alpha a^2 / E_1^{(0)}$")
     plt.ylabel(r"Energy Shift $\Delta E_2 / E_1^{(0)}$")
     plt.title("First Excited State ($n=2$): Numerical vs. Perturbation Theory")
-    plt.xlim(0, alphaTildeMax)
-    plt.legend()
+    plt.xlim(dataBounds.xBounds.min, dataBounds.xBounds.max)
+    plt.ylim(dataBounds.yBounds.min, dataBounds.yBounds.max)
+    plt.legend(loc="upper left")
     plt.grid(True)
     plt.tight_layout()
     plt.savefig(
